@@ -3,7 +3,7 @@
 'require maofan.core as core';
 'require maofan.overlays as overlays';
 
-var VERSION = '1.3.2-r4';
+var VERSION = '1.3.2-r5';
 var SVG_NS = 'http://www.w3.org/2000/svg';
 var DEFAULT_VISIBLE_DEVICES = 6;
 
@@ -2066,13 +2066,7 @@ function mount(root, api) {
 		]);
 		var chartWrap = el('div', 'mf-chart-wrap');
 		var chartCtrl = createTrafficChart(chartWrap);
-		var sessionsNumEl = el('strong', 'mf-traffic-sessions-num', '—');
-		var sessionsMaxEl = el('span', 'mf-traffic-sessions-max', '');
-		var trafficSessionsRow = add(el('div', 'mf-traffic-sessions'), [
-			el('span', 'mf-row-label', '实时会话数'),
-			add(el('span', 'mf-traffic-sessions-val'), [sessionsNumEl, sessionsMaxEl])
-		]);
-		add(trafficCard, [add(el('div', 'mf-card-head'), [trafficHeadLeft, trafficTools]), chartWrap, trafficSessionsRow]);
+		add(trafficCard, [add(el('div', 'mf-card-head'), [trafficHeadLeft, trafficTools]), chartWrap]);
 
 		// Internet info card (aligned strictly to match Traffic chart height)
 		var internetCard = el('section', 'mf-card mf-equal-card mf-internet-card');
@@ -2329,10 +2323,10 @@ function mount(root, api) {
 		add(hwCard, [
 			cardHeader('router', '路由器状态', ''),
 			hwCpuRow,
-			hwNpuRow,
 			hwMemRow,
 			hwStorageRow,
 			hwTempBlock,
+			hwNpuRow,
 			featuresWrap
 		]);
 
@@ -2431,8 +2425,6 @@ function mount(root, api) {
 			usbStripEl: usbStripEl,
 			trafficSubEl: trafficSubEl,
 			trafficViewBtns: trafficViewBtns,
-			trafficSessionsNum: sessionsNumEl,
-			trafficSessionsMax: sessionsMaxEl,
 			chart: chartCtrl,
 			wanTabsEl: wanTabsEl,
 			wanProtoPill: wanProtoPill,
@@ -2962,8 +2954,6 @@ function mount(root, api) {
 		ui.connFill.style.width = Math.max(cPct > 0 ? 2 : 0, cPct).toFixed(1) + '%';
 		ui.connFill.className = 'mf-bar-fill ' + (cPct >= 85 ? 'mf-bar-danger' : (cPct >= 65 ? 'mf-bar-warn' : 'mf-bar-down'));
 		setText(ui.connPct, cPct < 1 && cPct > 0 ? cPct.toFixed(1) + '%' : Math.round(cPct) + '%');
-		setText(ui.trafficSessionsNum, cCount == null ? '—' : cCount.toLocaleString());
-		setText(ui.trafficSessionsMax, cMax ? (' / ' + cMax.toLocaleString()) : '');
 
 		// KPI: NAT badge (unified Chinese labels, no hover tooltip)
 		var natMap = {
