@@ -462,6 +462,16 @@ install_via_unpack() {
 		tar -xzf "$pdir/data.tar.gz" -C / || die "释放 ${pkgfile} 文件失败"
 	done
 
+	# 兼容旧包/Windows 检出残留的 CRLF：统一脚本与 ucode 模块为 LF，避免 shebang 与 rpcd 插件注册失败
+	if command -v sed >/dev/null 2>&1; then
+		while IFS= read -r fpath; do
+			case "$fpath" in
+				*.sh|*.uc|/etc/init.d/*|/etc/uci-defaults/*|/usr/libexec/rpcd/*|/usr/libexec/maofan-run)
+					[ -f "$fpath" ] && sed -i 's/\r$//' "$fpath" ;;
+			esac
+		done < "$TMP_DIR/manifest.raw"
+	fi
+
 	if [ "$had_cfg" -eq 1 ]; then
 		mv -f "$TMP_DIR/maofan.cfg.bak" /etc/config/maofan
 	fi
