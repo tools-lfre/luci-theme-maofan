@@ -254,6 +254,7 @@ channel_url() {
 			;;
 		ghfast)            printf 'https://ghfast.top/%s/%s' "$RAW_BASE" "$fname" ;;
 		raw)               printf '%s/%s' "$RAW_BASE" "$fname" ;;
+		ghproxy-raw)       printf 'https://gh-proxy.com/%s/%s' "$RAW_BASE" "$fname" ;;
 		ghfast-release)    printf 'https://ghfast.top/%s/%s' "$BASE_URL" "$fname" ;;
 		ghproxy)           printf 'https://gh-proxy.com/%s/%s' "$BASE_URL" "$fname" ;;
 		direct)            printf '%s/%s' "$BASE_URL" "$fname" ;;
@@ -268,6 +269,7 @@ channel_label() {
 		custom)            printf '%s' "$CUSTOM_MIRROR" ;;
 		ghfast)            printf 'ghfast.top 镜像（仓库内置包）' ;;
 		raw)               printf 'GitHub Raw 直连（仓库内置包）' ;;
+		ghproxy-raw)       printf 'gh-proxy.com 镜像（仓库内置包）' ;;
 		ghfast-release)    printf 'ghfast.top 镜像（Release）' ;;
 		ghproxy)           printf 'gh-proxy.com 镜像（Release）' ;;
 		direct)            printf 'GitHub 官方直连（Release）' ;;
@@ -286,9 +288,9 @@ download_asset() {
 		order="$base_order"
 	else
 		if [ -n "$CUSTOM_MIRROR" ]; then
-			base_order="custom ghfast raw ghfast-release ghproxy direct"
+			base_order="custom ghfast raw ghproxy-raw ghfast-release ghproxy direct"
 		else
-			base_order="ghfast raw ghfast-release ghproxy direct"
+			base_order="ghfast raw ghproxy-raw ghfast-release ghproxy direct"
 		fi
 		order="$base_order"
 		if [ -n "$PREFERRED_CHANNEL" ]; then
