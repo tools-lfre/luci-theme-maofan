@@ -1,3 +1,3 @@
-4ddf90958d35ee4c11411ec689464c5028be4d213da711b4474167d52bb81b49  luci-app-maofan_1.3.2-r2_all.ipk
-a9c9d5448c405c1d5152b5308db2d979835f4664fd0f8edcf2a09acdbc37dd38  luci-theme-maofan_1.3.2-r2_all.ipk
-63eb2e5d696509a7534dd33a4ae7d90756f61185bcaf974fbeea0edfc874e39e  maofan-data_1.3.2-r2_all.ipk
+5b29e5cc29c44c050f71605ca45295b9ca4535eabba2e7e25d971be2440292a8  luci-app-maofan_1.3.2-r3_all.ipk
+da37de66914e3cbaa943b9a87f43b9a137353eaf2426f01323577c0ef7808c97  luci-theme-maofan_1.3.2-r3_all.ipk
+08ae21ba90badd8b59ff5326a4cf20cd17fc54fb5165c5974b87ad7c5a776bcb  maofan-data_1.3.2-r3_all.ipk

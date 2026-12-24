@@ -7,7 +7,7 @@ trap '' HUP
 REPO="tools-lfre/luci-theme-maofan"
 META_URL="https://raw.githubusercontent.com/${REPO}/main/dist/latest.json"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
-DEFAULT_REL="r2"
+DEFAULT_REL="r3"
 MANIFEST_FILE="/etc/maofan/installed-files.list"
 LOCK_DIR="/tmp/maofan-upgrade.lock"
 STATE_FILE="/tmp/maofan-upgrade.json"
