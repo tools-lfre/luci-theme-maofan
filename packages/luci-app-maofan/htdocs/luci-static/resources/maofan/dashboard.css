@@ -3410,6 +3410,36 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 	align-items: center;
 }
 
+.mf-traffic-sessions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex: none;
+	margin-top: 2px;
+	padding-top: 9px;
+	border-top: 1px solid var(--mf-border);
+	font-size: 13px;
+}
+
+.mf-traffic-sessions-val {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 2px;
+	text-align: right;
+}
+
+.mf-traffic-sessions-num {
+	color: var(--mf-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.mf-traffic-sessions-max {
+	color: var(--mf-muted);
+	font-size: 12px;
+}
+
 .mf-internet-rows {
 	display: flex;
 	flex-direction: column;
@@ -3547,6 +3577,18 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 /* Strict 4-column alignment for CPU / Memory / Storage rows
    Default 'grid' mode: 36px left-aligned pct so 14%/48%/81% align cleanly with temp CPU left edge
    B-mode '.is-temp-stack': 48px right-aligned pct matching 52.3℃ right-aligned temperature values */
+.mf-hw-npu-row .mf-hw-npu-val {
+	min-width: 0;
+	flex: 1;
+	text-align: right;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--mf-ink);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
 .mf-hw-metric-grid {
 	display: grid;
 	grid-template-columns: 38px 36px minmax(64px, 1fr) 114px;

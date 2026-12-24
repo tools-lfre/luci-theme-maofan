@@ -7,7 +7,7 @@ set -eu
 
 REPO="tools-lfre/luci-theme-maofan"
 DEFAULT_VER="1.3.2"
-DEFAULT_REL="r3"
+DEFAULT_REL="r4"
 META_URL="https://raw.githubusercontent.com/${REPO}/main/dist/latest.json"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 MANIFEST_FILE="/etc/maofan/installed-files.list"

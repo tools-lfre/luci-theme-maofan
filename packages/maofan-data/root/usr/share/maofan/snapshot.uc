@@ -69,6 +69,14 @@ let now = time();
 let board = call('system', 'board');
 let info = call('system', 'info');
 
+let release_arch = null;
+let release_raw = fs.readfile('/etc/openwrt_release');
+if (release_raw != null) {
+	let arch_m = match(release_raw, /DISTRIB_ARCH='([^']+)'/);
+	if (arch_m)
+		release_arch = arch_m[1];
+}
+
 let wan_info = discover_wans(cfg, call);
 let primary = wan_info.primary;
 let iface = primary?.name ?? 'wan';
@@ -1564,11 +1572,27 @@ function clean_board_model(b) {
 	return length(host) ? host : (length(raw) ? raw : 'OpenWrt');
 }
 
+// Qualcomm NSS / ECM hardware offload status (LiBwrt / NSS firmware)
+let npu_hwe = null;
+let npu_ecm = null;
+if (fs.access('/sys/kernel/debug/qca-nss-drv/stats/cpu_load_ubi')) {
+	let hwe_lines = split(trim(fs.readfile('/sys/kernel/debug/qca-nss-drv/stats/cpu_load_ubi') ?? ''), '\n');
+	let hwe_cols = split(trim(hwe_lines[5] ?? ''), /\s+/);
+	if (hwe_cols[1] != null && hwe_cols[1] != '')
+		npu_hwe = hwe_cols[1];
+}
+if (fs.access('/sys/kernel/debug/ecm/ecm_db/connection_count_simple')) {
+	let ecm_raw = trim(fs.readfile('/sys/kernel/debug/ecm/ecm_db/connection_count_simple') ?? '');
+	if (ecm_raw != '')
+		npu_ecm = ecm_raw;
+}
+
 let response = {
 	time: now,
 	uptime: info.uptime,
 	board: {
 		model: clean_board_model(board),
+		arch: release_arch,
 		release: board.release?.description
 	},
 	wan: {
@@ -1597,6 +1621,7 @@ let response = {
 	cpu_cores: cpu_cores > 0 ? cpu_cores : null,
 	cpu_freq_mhz: cpu_freq_mhz,
 	cpu_percent: cache_valid ? cache.cpu_percent : null,
+	npu: (npu_hwe != null || npu_ecm != null) ? { hwe: npu_hwe, ecm: npu_ecm } : null,
 	memory: info.memory,
 	storage: info.root ? { bavail: info.root.avail, btotal: info.root.total, frsize: 1024 } : null,
 	temperature: cpu_temp,

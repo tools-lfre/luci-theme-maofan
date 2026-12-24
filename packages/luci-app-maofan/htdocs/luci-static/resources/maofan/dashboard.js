@@ -3,7 +3,7 @@
 'require maofan.core as core';
 'require maofan.overlays as overlays';
 
-var VERSION = '1.3.2-r3';
+var VERSION = '1.3.2-r4';
 var SVG_NS = 'http://www.w3.org/2000/svg';
 var DEFAULT_VISIBLE_DEVICES = 6;
 
@@ -2066,7 +2066,13 @@ function mount(root, api) {
 		]);
 		var chartWrap = el('div', 'mf-chart-wrap');
 		var chartCtrl = createTrafficChart(chartWrap);
-		add(trafficCard, [add(el('div', 'mf-card-head'), [trafficHeadLeft, trafficTools]), chartWrap]);
+		var sessionsNumEl = el('strong', 'mf-traffic-sessions-num', '—');
+		var sessionsMaxEl = el('span', 'mf-traffic-sessions-max', '');
+		var trafficSessionsRow = add(el('div', 'mf-traffic-sessions'), [
+			el('span', 'mf-row-label', '实时会话数'),
+			add(el('span', 'mf-traffic-sessions-val'), [sessionsNumEl, sessionsMaxEl])
+		]);
+		add(trafficCard, [add(el('div', 'mf-card-head'), [trafficHeadLeft, trafficTools]), chartWrap, trafficSessionsRow]);
 
 		// Internet info card (aligned strictly to match Traffic chart height)
 		var internetCard = el('section', 'mf-card mf-equal-card mf-internet-card');
@@ -2285,6 +2291,13 @@ function mount(root, api) {
 			cpuSpecEl
 		]);
 
+		var npuValEl = el('span', 'mf-hw-npu-val', '');
+		var hwNpuRow = add(el('div', 'mf-hw-row mf-hw-npu-row'), [
+			el('span', 'mf-hw-label', 'NPU'),
+			npuValEl
+		]);
+		hwNpuRow.style.display = 'none';
+
 		var memPctEl = el('strong', 'mf-hw-pct', '—');
 		var memBarFill = el('div', 'mf-bar-fill mf-bar-down');
 		var memDetailEl = el('span', 'mf-note mf-hw-right', '');
@@ -2316,6 +2329,7 @@ function mount(root, api) {
 		add(hwCard, [
 			cardHeader('router', '路由器状态', ''),
 			hwCpuRow,
+			hwNpuRow,
 			hwMemRow,
 			hwStorageRow,
 			hwTempBlock,
@@ -2417,6 +2431,8 @@ function mount(root, api) {
 			usbStripEl: usbStripEl,
 			trafficSubEl: trafficSubEl,
 			trafficViewBtns: trafficViewBtns,
+			trafficSessionsNum: sessionsNumEl,
+			trafficSessionsMax: sessionsMaxEl,
 			chart: chartCtrl,
 			wanTabsEl: wanTabsEl,
 			wanProtoPill: wanProtoPill,
@@ -2458,6 +2474,8 @@ function mount(root, api) {
 			cpuPctEl: cpuPctEl,
 			cpuSegs: cpuSegs,
 			cpuSpecEl: cpuSpecEl,
+			hwNpuRow: hwNpuRow,
+			npuValEl: npuValEl,
 			memPctEl: memPctEl,
 			memBarFill: memBarFill,
 			memDetailEl: memDetailEl,
@@ -2850,7 +2868,9 @@ function mount(root, api) {
 
 		latest = s;
 
-		var modelName = (s.settings && s.settings.brand_title && String(s.settings.brand_title).trim()) || '智能组网硬件载体CPE';
+		var boardModel = (s.board && s.board.model) || '未知设备';
+		var boardArch = (s.board && s.board.arch) || '';
+		var modelName = boardArch ? (boardModel + ' · ' + boardArch) : boardModel;
 		setText(ui.modelEl, modelName);
 		if (s.update)
 			maybeCheckUpdate(s.update);
@@ -2942,6 +2962,8 @@ function mount(root, api) {
 		ui.connFill.style.width = Math.max(cPct > 0 ? 2 : 0, cPct).toFixed(1) + '%';
 		ui.connFill.className = 'mf-bar-fill ' + (cPct >= 85 ? 'mf-bar-danger' : (cPct >= 65 ? 'mf-bar-warn' : 'mf-bar-down'));
 		setText(ui.connPct, cPct < 1 && cPct > 0 ? cPct.toFixed(1) + '%' : Math.round(cPct) + '%');
+		setText(ui.trafficSessionsNum, cCount == null ? '—' : cCount.toLocaleString());
+		setText(ui.trafficSessionsMax, cMax ? (' / ' + cMax.toLocaleString()) : '');
 
 		// KPI: NAT badge (unified Chinese labels, no hover tooltip)
 		var natMap = {
@@ -3267,6 +3289,28 @@ function mount(root, api) {
 				: s.cpu_freq_mhz + ' MHz');
 		}
 		setText(ui.cpuSpecEl, cpuSpecParts.join(' · ') || '—');
+
+		var npu = s.npu || null;
+		var npuParts = [];
+		var npuTips = [];
+		if (npu && npu.hwe != null && npu.hwe != '') {
+			npuParts.push('HWE: ' + npu.hwe);
+			npuTips.push('HWE: ' + npu.hwe);
+		}
+		if (npu && npu.ecm != null && npu.ecm != '') {
+			var ecmFull = String(npu.ecm).trim();
+			var ecmTokens = ecmFull.split(/\s+/);
+			var ecmShort = ecmTokens.length >= 4 ? ecmTokens.slice(0, 4).join(' ') : ecmFull;
+			npuParts.push('ECM: ' + ecmShort);
+			npuTips.push('ECM: ' + ecmFull);
+		}
+		if (npuParts.length) {
+			setText(ui.npuValEl, npuParts.join(' · '));
+			ui.npuValEl.title = npuTips.join(' · ');
+			ui.hwNpuRow.style.display = '';
+		} else {
+			ui.hwNpuRow.style.display = 'none';
+		}
 
 		function formatUsedTotal(used, total) {
 			if (used == null || total == null)
